@@ -103,65 +103,47 @@
     </div>
 </div>
 
-<!-- Modal de Restauración -->
-<div class="modal fade" id="restoreModal" tabindex="-1" aria-labelledby="restoreModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-warning text-dark">
-                <h5 class="modal-title" id="restoreModalLabel"><i class="fas fa-exclamation-triangle me-2"></i>Confirmar Restauración</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p><strong>ADVERTENCIA:</strong> Esta acción reemplazará completamente la base de datos actual con el backup seleccionado. Todos los datos actuales se perderán.</p>
-                <p>¿Estás seguro de que deseas continuar?</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="restoreForm" method="POST" class="d-inline">
-                    {% csrf_token %}
-                    <input type="hidden" name="confirm" value="yes">
-                    <button type="submit" class="btn btn-success">Sí, Restaurar</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal de Eliminación -->
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="deleteModalLabel"><i class="fas fa-trash me-2"></i>Confirmar Eliminación</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>¿Estás seguro de que deseas eliminar este backup? Esta acción no se puede deshacer.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteForm" method="POST" class="d-inline">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<!-- Modales: movidos a `base.html` para evitar problemas de stacking context -->
 
 <script>
-    function showRestoreModal(filename) {
-        const form = document.getElementById('restoreForm');
-        form.action = "{% url 'backups:restore_backup' 'PLACEHOLDER' %}".replace('PLACEHOLDER', filename);
-        const modal = new bootstrap.Modal(document.getElementById('restoreModal'));
-        modal.show();
-    }
-    
-    function showDeleteModal(filename) {
-        const form = document.getElementById('deleteForm');
-        form.action = "{% url 'backups:delete_backup' 'PLACEHOLDER' %}".replace('PLACEHOLDER', filename);
-        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
-        modal.show();
-    }
+    document.addEventListener('DOMContentLoaded', function () {
+        // Exponer en window para que los onclick inline sigan funcionando
+        window.showRestoreModal = function (filename) {
+            const form = document.getElementById('restoreForm');
+            // Encode filename to avoid breaking the URL
+            const targetUrl = "{% url 'backups:restore_backup' 'PLACEHOLDER' %}".replace('PLACEHOLDER', encodeURIComponent(filename));
+            form.action = targetUrl;
+            console.log('[backup] showRestoreModal called:', { filename, action: form.action });
+            try {
+                // Move modal element to document.body to avoid stacking-context issues
+                const modalEl = document.getElementById('restoreModal');
+                if (modalEl && modalEl.parentElement !== document.body) {
+                    document.body.appendChild(modalEl);
+                }
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            } catch (err) {
+                console.error('Error mostrando modal de restauración:', err);
+            }
+        };
+
+        window.showDeleteModal = function (filename) {
+            const form = document.getElementById('deleteForm');
+            const targetUrl = "{% url 'backups:delete_backup' 'PLACEHOLDER' %}".replace('PLACEHOLDER', encodeURIComponent(filename));
+            form.action = targetUrl;
+            console.log('[backup] showDeleteModal called:', { filename, action: form.action });
+            try {
+                // Move modal element to document.body to avoid stacking-context issues
+                const modalEl = document.getElementById('deleteModal');
+                if (modalEl && modalEl.parentElement !== document.body) {
+                    document.body.appendChild(modalEl);
+                }
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            } catch (err) {
+                console.error('Error mostrando modal de eliminación:', err);
+            }
+        };
+    });
 </script>
 {% endblock %}
