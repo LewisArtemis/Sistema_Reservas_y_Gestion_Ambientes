@@ -1,0 +1,605 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); min-height: 100vh;">
+    <div class="container">
+        <!-- Header -->
+        <div class="mb-4 animate__animated animate__fadeInDown">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white text-decoration-none">
+                            <i class="fas fa-home me-1"></i>Inicio
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'reservas:lista_novedades' %}" class="text-white text-decoration-none">
+                            Novedades
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white-50">Detalle de Novedad</li>
+                </ol>
+            </nav>
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h1 class="display-6 fw-bold text-white mb-2">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Detalle de Novedad
+                    </h1>
+                    <p class="text-white-50 mb-0">InformaciÃ³n completa del reporte</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'reservas:lista_novedades' %}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Columna Principal -->
+            <div class="col-lg-8">
+                <!-- Card de InformaciÃ³n Principal -->
+                <div class="card border-0 shadow-lg rounded-4 mb-4 animate__animated animate__fadeInUp">
+                    <div class="card-header bg-danger text-white py-4 rounded-top-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <h3 class="mb-2 fw-bold">
+                                    <i class="fas fa-tag me-2"></i>
+                                    {{ novedad.get_tipo_display }}
+                                </h3>
+                                <p class="mb-0 opacity-90">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    Fecha de la novedad: {{ novedad.fecha_novedad|date:"d/m/Y H:i" }}
+                                </p>
+                            </div>
+                            <div>
+                                {% if novedad.estado == 'reportada' %}
+                                <span class="badge bg-white text-danger fs-6 px-3 py-2">
+                                    <i class="fas fa-circle me-1"></i>Reportada
+                                </span>
+                                {% elif novedad.estado == 'en_revision' %}
+                                <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+                                    <i class="fas fa-clock me-1"></i>En RevisiÃ³n
+                                </span>
+                                {% elif novedad.estado == 'en_proceso' %}
+                                <span class="badge bg-info fs-6 px-3 py-2">
+                                    <i class="fas fa-spinner me-1"></i>En Proceso
+                                </span>
+                                {% elif novedad.estado == 'resuelta' %}
+                                <span class="badge bg-success fs-6 px-3 py-2">
+                                    <i class="fas fa-check-circle me-1"></i>Resuelta
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary fs-6 px-3 py-2">
+                                    <i class="fas fa-archive me-1"></i>Cerrada
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <!-- Ambiente -->
+                        <div class="info-section mb-4">
+                            <div class="d-flex align-items-start">
+                                <div class="info-icon-box bg-danger bg-opacity-10 me-3">
+                                    <i class="fas fa-door-open text-danger"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <label class="text-muted small fw-semibold mb-1">AMBIENTE</label>
+                                    <h5 class="mb-0 fw-bold">{{ novedad.ambiente.nombre }}</h5>
+                                    <small class="text-muted">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        {{ novedad.ambiente.ubicacion|default:"UbicaciÃ³n no especificada" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Usuario que Reporta e Instructor -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="info-section">
+                                    <div class="d-flex align-items-start">
+                                        <div class="info-icon-box bg-primary bg-opacity-10 me-3">
+                                            <i class="fas fa-user text-primary"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <label class="text-muted small fw-semibold mb-1">USUARIO QUE REPORTA</label>
+                                            <p class="mb-0 fw-bold">{{ novedad.usuario_reporta }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-section">
+                                    <div class="d-flex align-items-start">
+                                        <div class="info-icon-box bg-warning bg-opacity-10 me-3">
+                                            <i class="fas fa-chalkboard-teacher text-warning"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <label class="text-muted small fw-semibold mb-1">INSTRUCTOR ENCARGADO</label>
+                                            <p class="mb-0 fw-bold">{{ novedad.instructor_encargado }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- DescripciÃ³n Detallada -->
+                        <div class="info-section mb-4">
+                            <label class="text-muted small fw-semibold mb-2 d-flex align-items-center">
+                                <i class="fas fa-file-alt me-2 text-danger"></i>
+                                DESCRIPCIÃN DETALLADA
+                            </label>
+                            <div class="description-box p-3 bg-light rounded-3">
+                                <p class="mb-0 text-dark" style="white-space: pre-wrap; line-height: 1.8;">{{ novedad.detalle }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Notas de ResoluciÃ³n (si existen) -->
+                        {% if novedad.notas_resolucion %}
+                        <hr class="my-4">
+                        <div class="info-section">
+                            <label class="text-muted small fw-semibold mb-2 d-flex align-items-center">
+                                <i class="fas fa-clipboard-check me-2 text-success"></i>
+                                NOTAS DE RESOLUCIÃN
+                            </label>
+                            <div class="description-box p-3 bg-success bg-opacity-10 rounded-3 border border-success">
+                                <p class="mb-0 text-dark" style="white-space: pre-wrap; line-height: 1.8;">{{ novedad.notas_resolucion }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Card de Evidencias -->
+                {% if evidencias %}
+                <div class="card border-0 shadow-lg rounded-4 animate__animated animate__fadeInUp" style="animation-delay: 0.1s">
+                    <div class="card-header bg-white border-bottom py-3 rounded-top-4">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-images me-2 text-danger"></i>
+                            Evidencias FotogrÃ¡ficas
+                            <span class="badge bg-danger ms-2">{{ total_evidencias }}</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            {% for evidencia in evidencias %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="evidencia-card position-relative">
+                                    <div class="evidencia-image-wrapper">
+                                        <img src="{{ evidencia.imagen.url }}" 
+                                            alt="Evidencia {{ forloop.counter }}" 
+                                            class="evidencia-image"
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#imagenModal{{ evidencia.id }}">
+                                        <div class="evidencia-overlay">
+                                            <button class="btn btn-light btn-sm" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#imagenModal{{ evidencia.id }}">
+                                                <i class="fas fa-search-plus me-1"></i>Ver
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="evidencia-info p-2">
+                                        <small class="text-muted d-block">
+                                            <i class="far fa-calendar me-1"></i>
+                                            {{ evidencia.fecha_subida|date:"d/m/Y H:i" }}
+                                        </small>
+                                        {% if evidencia.descripcion %}
+                                        <small class="text-muted d-block mt-1">
+                                            {{ evidencia.descripcion }}
+                                        </small>
+                                        {% endif %}
+                                        
+                                        {% if user.is_staff or novedad.creado_por == user %}
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-danger btn-sm w-100" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#eliminarModal{{ evidencia.id }}">
+                                                <i class="fas fa-trash me-1"></i>Eliminar
+                                            </button>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal para ver imagen completa -->
+                            <div class="modal fade" id="imagenModal{{ evidencia.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title">
+                                                <i class="fas fa-image me-2"></i>
+                                                Evidencia #{{ forloop.counter }}
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body p-0">
+                                            <img src="{{ evidencia.imagen.url }}" 
+                                                alt="Evidencia {{ forloop.counter }}" 
+                                                class="w-100">
+                                        </div>
+                                        <div class="modal-footer">
+                                            <div class="w-100">
+                                                <small class="text-muted">
+                                                    <i class="far fa-calendar me-1"></i>
+                                                    {{ evidencia.fecha_subida|date:"d/m/Y H:i" }}
+                                                </small>
+                                                {% if evidencia.descripcion %}
+                                                <p class="mb-0 mt-2">{{ evidencia.descripcion }}</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal para eliminar evidencia -->
+                            {% if user.is_staff or novedad.creado_por == user %}
+                            <div class="modal fade" id="eliminarModal{{ evidencia.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                                Confirmar EliminaciÃ³n
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p class="mb-0">Â¿EstÃ¡ seguro de que desea eliminar esta evidencia? Esta acciÃ³n no se puede deshacer.</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                            <form method="post" action="{% url 'reservas:eliminar_evidencia' evidencia.pk %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="fas fa-trash me-1"></i>Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="card border-0 shadow-lg rounded-4 animate__animated animate__fadeInUp" style="animation-delay: 0.1s">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-images fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted fw-bold">No hay evidencias adjuntas</h5>
+                        <p class="text-muted mb-0">Esta novedad no tiene imÃ¡genes de evidencia</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Columna Lateral -->
+            <div class="col-lg-4">
+                <!-- Card de Informacion del Sistema -->
+                <div class="card border-0 shadow-lg rounded-4 mb-4 animate__animated animate__fadeInRight">
+                    <div class="card-header bg-white border-bottom py-3 rounded-top-4">
+                        <h6 class="mb-0 fw-bold">
+                            <i class="fas fa-info-circle me-2 text-danger"></i>
+                            InformaciÃ³n del Sistema
+                        </h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <!-- Creado Por -->
+                        <div class="timeline-item mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="timeline-icon bg-primary">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block">Creado por</small>
+                                    <p class="mb-0 fw-semibold">{{ novedad.creado_por.get_full_name|default:novedad.creado_por.username }}</p>
+                                    <small class="text-muted">
+                                        <i class="far fa-clock me-1"></i>
+                                        {{ novedad.fecha_reporte|date:"d/m/Y H:i" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ãltima ActualizaciÃ³n -->
+                        <div class="timeline-item mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="timeline-icon bg-info">
+                                    <i class="fas fa-sync"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block">Ãltima actualizaciÃ³n</small>
+                                    <p class="mb-0 fw-semibold">{{ novedad.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resuelto Por (si existe) -->
+                        {% if novedad.resuelto_por %}
+                        <div class="timeline-item mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="timeline-icon bg-success">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block">Resuelto por</small>
+                                    <p class="mb-0 fw-semibold">{{ novedad.resuelto_por.get_full_name|default:novedad.resuelto_por.username }}</p>
+                                    {% if novedad.fecha_resolucion %}
+                                    <small class="text-muted">
+                                        <i class="far fa-clock me-1"></i>
+                                        {{ novedad.fecha_resolucion|date:"d/m/Y H:i" }}
+                                    </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Card de Acciones (solo staff) -->
+                {% if user.is_staff %}
+                <div class="card border-0 shadow-lg rounded-4 mb-4 animate__animated animate__fadeInRight" style="animation-delay: 0.1s">
+                    <div class="card-header bg-white border-bottom py-3 rounded-top-4">
+                        <h6 class="mb-0 fw-bold">
+                            <i class="fas fa-cog me-2 text-danger"></i>
+                            Acciones de Administrador
+                        </h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <button type="button" class="btn btn-danger w-100 mb-2" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#actualizarEstadoModal">
+                            <i class="fas fa-edit me-2"></i>Actualizar Estado
+                        </button>
+                        <a href="{% url 'reservas:lista_novedades' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-list me-2"></i>Ver Todas las Novedades
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Modal para Actualizar Estado -->
+                <div class="modal fade" id="actualizarEstadoModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-edit me-2"></i>
+                                    Actualizar Estado de Novedad
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="post" action="{% url 'reservas:actualizar_estado_novedad' novedad.pk %}">
+                                {% csrf_token %}
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Nuevo Estado</label>
+                                        <select name="estado" class="form-select" required>
+                                            <option value="reportada" {% if novedad.estado == 'reportada' %}selected{% endif %}>Reportada</option>
+                                            <option value="en_revision" {% if novedad.estado == 'en_revision' %}selected{% endif %}>En RevisiÃ³n</option>
+                                            <option value="en_proceso" {% if novedad.estado == 'en_proceso' %}selected{% endif %}>En Proceso</option>
+                                            <option value="resuelta" {% if novedad.estado == 'resuelta' %}selected{% endif %}>Resuelta</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Notas de ResoluciÃ³n</label>
+                                        <textarea name="notas_resolucion" class="form-control" rows="4" placeholder="Agregue notas sobre la resoluciÃ³n o actualizaciÃ³n...">{{ novedad.notas_resolucion }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-save me-1"></i>Guardar Cambios
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Card de Ayuda -->
+                <div class="card border-0 bg-white shadow-sm rounded-4 animate__animated animate__fadeInRight" style="animation-delay: 0.2s">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-start">
+                            <div class="help-icon-small me-3">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1 fw-bold text-danger">Â¿Necesitas ayuda?</h6>
+                                <small class="text-muted">
+                                    Si tienes dudas sobre esta novedad, contacta al coordinador TIC
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Breadcrumb */
+.breadcrumb-item + .breadcrumb-item::before {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Cards */
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+
+.rounded-top-4 {
+    border-top-left-radius: 1rem !important;
+    border-top-right-radius: 1rem !important;
+}
+
+/* Info Sections */
+.info-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.info-section {
+    transition: all 0.2s ease;
+}
+
+.description-box {
+    border: 1px solid #e9ecef;
+    font-size: 1rem;
+}
+
+/* Evidencias */
+.evidencia-card {
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.evidencia-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.evidencia-image-wrapper {
+    position: relative;
+    padding-top: 75%; /* Aspect ratio 4:3 */
+    overflow: hidden;
+    background: #f8f9fa;
+}
+
+.evidencia-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.evidencia-image:hover {
+    transform: scale(1.05);
+}
+
+.evidencia-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.evidencia-card:hover .evidencia-overlay {
+    opacity: 1;
+}
+
+.evidencia-info {
+    background: white;
+    border-top: 1px solid #e9ecef;
+}
+
+/* Timeline */
+.timeline-item {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.timeline-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.timeline-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+/* Help Icon */
+.help-icon-small {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-light {
+    border: 2px solid white;
+    color: white;
+}
+
+.btn-outline-light:hover {
+    background: white;
+    color: #dc3545;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .display-6 {
+        font-size: 1.5rem;
+    }
+    
+    .evidencia-card {
+        margin-bottom: 1rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

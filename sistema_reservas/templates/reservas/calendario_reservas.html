@@ -1,0 +1,708 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block content %}
+
+<div class="container-fluid py-4" style=" background: linear-gradient(135deg, #1e7e34 0%, #155724 100%); min-height: 100vh;">
+    <div class="px-4 py-4">
+        <!-- Seccion del header -->
+        <div class="page-header mb-4 animated__animated animate__fadeIndown">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="mb-2 text-white fwbold">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Calendario de Reservas de Ambientes
+                    </h1>
+                    <p class="text-white-50 mb-0">Disponibilidad de ambientes por día y detalle de reservas - {{ mes_nombre}} {{ anio}}</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'reservas:lista_reservas' %}" class="btn btn-lignt">
+                        <i class="fas fa-list me-2"></i> Ver Lista
+                    </a>
+
+                    <a href="{% url 'reservas:crear_novedad' %}" class="btn btn-warning">
+                        <i class="fas fa-plus-circle me-2"></i>Crear Novedad
+                    </a>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Filtros y navegacion -->
+        <div class="row mb-4">
+            <div class="col-md-8 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <iclass="fas fa-filter me-2"></i>Búsqueda por filtros
+                        </h5>
+                        <form method="get" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Ambiente</label>
+                                <select name="ambiente_id" class="form-select">
+                                    <option value="">Todos los ambientes</option>
+                                    {% for amb in ambientes_filtro %}
+                                    <option value="{{ amb.id }}"{% if ambiente_seleccionado == amb.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ amb.codigo}} - {{amb.nombre }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <label class="form-label">Mes</label>
+                                <select name="mes" class="form-select">
+                                    {% for m in "123456789ABC"|make_list %}
+                                    <option value="{{ forloop.counter }}" {% if mes == forloop.counter %}selected{% endif %}>
+                                        {{ forloop.counter }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Año</label>
+                                <select name="anio" class="form-select">
+                                    {% for a in "01234"|make_list %}
+                                    <option value="{{ anio|add:forloop.counter0|add:-2 }}"
+                                            {% if anio == anio|add:forloop.counter0|add:-2%}selected{% endif %}>
+                                        {{ anio|add:forloop.counter0|add:-2 }}
+                                    </option>
+                                {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-2"></i>Buscar
+                                </button>
+                                
+                                <a href="{% url 'reservas:calendario_reservas' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-redo me-2"></i>Limpiar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="mb-3 text-dark">
+                            <i class="fas fa-info-circle me-2"></i>Estado de los Ambientes
+                        </h6>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge p-2 bg-success"><i class="fas fa-check-circle me-1"></i>Aprobada</span>
+                            <span class="badge p-2 bg-warning text-dark"><i class="fas fa-clock me-1"></i>Pendiente</span>
+                            <span class="badge p-2 bg-light text-dark border"><i class=" fas fa-circle me-1"></i>Disponible</span>
+                            <span class="badge p-2 bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>Cancelada</span>
+                        </div>
+
+                        <!-- Navegacion del mes -->
+                        <hr class="my-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="?mes={{ mes_anterior }}&anio={{ anio_anterior }}{% if ambiente_seleccionado %}&ambiente_id={{ ambiente_seleccionado}}{% endif %}"
+                            class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-chevron-left"></i> Anterior
+                            </a>
+                            <strong>{{mes_nombre }} {{anio}}</strong>
+                            <a href="?mes={{ mes_siguiente }}&anio={{ anio_siguiente }}{% if ambiente_seleccionado %}&ambiente_id={{ ambiente_seleccionado }}{% endif %}"
+                            class="btn btn-sm btn-outline-primary">
+                                Siguiente <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla del calendario -->
+        <div class="resource-calendar-container">
+            <div class="table-responsive">
+                <table class="table table-bordered main-table">
+                    <thead>
+                        <tr class="table-dark">
+                            <th style="width: 10%">Ambiente</th>
+                            <th style="width: 10%">Area</th>
+                            <th style="width: 10%">Instructor Encargado</th>
+                            <th style="width: 10%">Lugar de Formación</th>
+                            <th style="width: 8%">Hora</th>
+                            <th style="width: 40%">Calendario ( Días del Mes )</th>
+                            <th style="width: 10%">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for data in calendario_data %}
+                        <tr>
+                            <td class="info-col">
+                                <strong>{{ data.ambiente.nombre }}</strong><br>
+                                <small class="text-muted">{{ data.ambiente.codigo }}</small>
+                            </td>
+                            <td class="info-col">{{ data.ambiente.get_tipo_display }}</td>
+                            <td class="info-col">
+                                <small>Coordinador TIC</small>
+                            </td>
+                            <td class="info-col">{{ data.ambiente.ubicacion }}</td>
+                            <td class="info-col">
+                                <small>AM/PM</small>
+                            </td>
+                            <td class="month-grid-cell p-0">
+                                <table class="month-grid">
+                                    
+                                    <tbody>
+                                        <tr>
+                                            {% for dia in dias_mes %}
+                                            {% comment %} determinar estado y asignar clase correspondiente {% endcomment %}
+                                            {% with estado=data.disponibilidad|get_item:dia %}
+                                            <td
+                                                class="calendario-dia
+                                                {% if estado == 'aprobada' %}is-reserved-approved
+                                                {% elif estado == 'pendiente' %}is-reserved-pending
+                                                {% elif estado == 'ocupado' %}is-reserved-ocupado
+                                                {% else %}is-available{% endif %}"
+                                                data-ambiente-id="{{ data.ambiente.id }}"
+                                                data-dia="{{ dia }}"
+                                                data-mes="{{ mes }}"
+                                                data-anio="{{ anio }}"
+                                                tabindex="0"
+                                                onclick="handleCellClick(this, event)"
+                                                ondblclick="handleCellDblClick(this, event)"
+                                            >
+                                                <div class="cell-inner">
+                                                    <span class="cell-day">{{ dia }}</span>
+                                                </div>
+                                            </td>
+                                            {% endwith %}
+                                            {% endfor %}
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                            <td class="actions-col text-center">
+                                <div class="d-flex flex-column gap-2">
+                                    <button class="btn btn-sm btn-warning w-100"
+                                    onclick="window.location.href='{% url 'reservas:lista_reservas' %}?ambiente_id={{ data.ambiente.id }}'">
+                                        <i class="fas fa-search me-1"></i>Ver reservas
+                                    </button>
+
+                                    {% if data.novedades_count > 0 %}
+                                    <button class="btn btn-sm btn-danger w-100 position-relative"
+                                    onclick="window.location.href='{% url 'reservas:lista_novedades' %}?ambiente={{ data.ambiente.id }}'">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>Ver novedades
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">
+                                    {{ data.novedades_count }}
+                                    </span>
+                                    </button>
+                                    {% endif %}
+
+                                    <button class="btn btn-sm btn-primary w-100"
+                                            onclick="window.location.href='{% url 'reservas:crear_novedad_ambiente' data.ambiente.id %}'">
+                                        <i class="fas fa-plus-circle me-1"></i>Crear novedad
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="empty-state">
+                                    <i class="fas fa-door-closed fa-4x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No hay ambientes disponibles</h4>
+                                    <p class="text-muted">Intenta con otros filtros o contacta al administrador</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para ver reservas del día -->
+<div class="modal fade" id="reservasDiaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-day me-2"></i>
+                    Reservas del día
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalContent">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para crear reservas -->
+<div class="modal fade" id="crearReservaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="crearReservaForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Crear reserva</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="fechasSeleccionadasContainer" class="mb-2"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hora inicio</label>
+                        <input type="time" name="hora_inicio" id="hora_inicio" class="form-control" value="08:00" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hora fin</label>
+                        <input type="time" name="hora_fin" id="hora_fin" class="form-control" value="18:00" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Propósito</label>
+                        <input type="text" name="proposito" id="proposito" class="form-control" placeholder="Breve descripción">
+                    </div>
+
+                    <div id="crearReservaAlerta" style="display:none" class="alert alert-danger"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelarCrearBtn" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="confirmarCrearBtn">Crear reserva</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tabla principal */
+    .main-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 2px solid #343a40;
+    }
+
+    .main-table th, .main-table td {
+        border: 1px solid #6c757d;
+        vertical-align: middle;
+    }
+
+    .main-table th {
+        background-color: #343a40;
+        color: white;
+        font-weight: 600;
+        padding: 12px 8px;
+        text-align: center;
+    }
+
+    .info-col {
+        font-size: 0.9rem;
+        padding: 12px;
+    }
+
+    /* Grilla Mensual */
+    .month-grid-cell {
+        padding: 0 !important;
+    }
+
+    .month-grid {
+        width: 100%;
+        height: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .month-grid th {
+        background-color: #f1f1f1;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 2px;
+        border: 1px solid #ccc;
+        text-align: center;
+    }
+
+    .month-grid td {
+        height: 40px;
+        border: 1px solid #ddd;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .month-grid td:hover {
+        transform: scale(1.05);
+        z-index: 10;
+        box-shadow: 0 0 8px rgba(0,0,0,0.3);
+    }
+
+    /*Estado de las celdas (estáticos)*/
+    .is-available {
+        background-color: #f8f9fa !important;
+    }
+
+    .is-available:hover {
+        background-color: #e9ecef !important;
+    }
+
+    .is-reserved-approved {
+        background-color: #28a745 !important;
+        color: #fff;
+    }
+
+    .is-reserved-approved:hover {
+        background-color: #218838 !important;
+    }
+
+    .is-reserved-pending {
+        background-color: #ffc107 !important;
+        color: #000;
+    }
+
+    .is-reserved-pending:hover {
+        background-color: #e0a800 !important;
+    }
+
+    .is-reserved-ocupado {
+        background-color: #dc3545 !important;
+        color: #fff;
+    }
+
+    .is-reserved-ocupado:hover {
+        background-color: #c82333 !important;
+    }
+
+    /*columnas de acciones*/
+    .actions-col {
+        padding: 12px;
+        min-width: 140px;
+    }
+
+    /*responsive*/
+    @media (max-width: 1200px) {
+        .month-grid th, .month-grid td {
+            font-size: 0.7rem;
+            padding: 2px 1px;
+        }
+    }
+
+    /*Estilos del modal*/
+    .reservation-card {
+        border-left: 4px solid #28a745;
+        transition: all 0.2s ease;
+    }
+
+    .reservation-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .badge-estado-aprobada {
+        background-color: #28a745;
+    }
+
+    .badge-estado-pendiente {
+        background-color: #ffc107;
+        color: #000;
+    }
+
+    .badge-estado-cancelada {
+        background-color: #ffc107;
+        color: #000;
+    }
+
+    /* estilos para selección visual */
+    .calendario-dia.cell-selected {
+        outline: 3px solid rgba(0,123,225,0.6);
+        transform: scale(1.02);
+        z-index: 20;
+    }
+
+</style>
+
+<script>
+/* ================================
+Selección de celdas + arrastre
+================================== */
+
+let selected = new Set();
+let selectedCells = [];
+let dragging = false;
+let dragStartCell = null;
+
+document.addEventListener("DOMContentLoaded", () => {
+    const cells = document.querySelectorAll(".calendario-dia");
+
+    cells.forEach(cell => {
+        cell.addEventListener("mousedown", () => {
+            dragging = true;
+            dragStartCell = cell;
+            clearSelection();
+            toggleSelectCell(cell);
+        });
+
+        cell.addEventListener("mouseover", () => {
+            if (!dragging || !dragStartCell) return;
+            selectRange(dragStartCell, cell);
+        });
+
+        cell.addEventListener("mouseup", () => {
+            dragging = false;
+        });
+    });
+
+    document.addEventListener("mouseup", () => dragging = false);
+});
+
+/* --- click simple --- */
+function handleCellClick(cell, event) {
+
+    // Ctrl/Cmd = ver reservas del día
+    if (event.ctrlKey || event.metaKey) {
+        verReservasDia(
+            cell.dataset.ambienteId,
+            cell.dataset.anio,
+            cell.dataset.mes,
+            cell.dataset.dia,
+            ""
+        );
+        return;
+    }
+
+    toggleSelectCell(cell);
+}
+
+/* --- doble clic = abrir modal para crear reserva --- */
+function handleCellDblClick(cell, event) {
+    clearSelection();
+    toggleSelectCell(cell);
+    openCrearModal();
+}
+
+/* --- manejo interno de selección --- */
+
+function toggleSelectCell(cell) {
+    const key = getCellKey(cell);
+
+    if (selected.has(key)) {
+        selected.delete(key);
+        cell.classList.remove("cell-selected");
+        selectedCells = selectedCells.filter(x => x.key !== key);
+    } else {
+        selected.add(key);
+        cell.classList.add("cell-selected");
+        selectedCells.push({
+            key,
+            cell,
+            fecha: getCellDate(cell),
+            ambiente: cell.dataset.ambienteId
+        });
+    }
+}
+
+function clearSelection() {
+    document.querySelectorAll(".cell-selected").forEach(c => c.classList.remove("cell-selected"));
+    selected.clear();
+    selectedCells = [];
+}
+
+function selectRange(start, end) {
+    if (start.dataset.ambienteId !== end.dataset.ambienteId) return;
+
+    const a = Number(start.dataset.dia);
+    const b = Number(end.dataset.dia);
+
+    const min = Math.min(a, b);
+    const max = Math.max(a, b);
+
+    clearSelection();
+
+    document.querySelectorAll(`.calendario-dia[data-ambiente-id="${start.dataset.ambienteId}"]`).forEach(cell => {
+        const d = Number(cell.dataset.dia);
+        if (d >= min && d <= max) toggleSelectCell(cell);
+    });
+}
+
+function getCellKey(cell) {
+    return `${cell.dataset.ambienteId}-${getCellDate(cell)}`;
+}
+
+function getCellDate(cell) {
+    const y = cell.dataset.anio;
+    const m = cell.dataset.mes.padStart(2, "0");
+    const d = String(cell.dataset.dia).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+}
+
+/* ===========================================
+Modal de creación — básico
+=========================================== */
+
+function openCrearModal() {
+    if (!selectedCells.length) {
+        alert("Seleccione una fecha");
+        return;
+    }
+
+    const cont = document.getElementById("fechasSeleccionadasContainer");
+    cont.innerHTML = "<strong>Fechas seleccionadas:</strong><ul>" +
+        selectedCells.map(x => `<li>${x.fecha}</li>`).join("") +
+        "</ul>";
+
+    new bootstrap.Modal(document.getElementById("crearReservaModal")).show();
+}
+</script>
+
+
+<!-- ============================
+    Ver reservas del día (función original revisada)
+    ============================ -->
+
+<script>
+function verReservasDia(ambiente_id, anio, mes, dia, ambienteNombre) {
+    const modalEl = document.getElementById('reservasDiaModal');
+    const modalContent = document.getElementById('modalContent');
+
+    // Asegurar que el modal esté en el body (evita problemas visuales)
+    if (modalEl && modalEl.parentElement !== document.body) {
+        document.body.appendChild(modalEl);
+    }
+
+    // Mostrar mensaje de cargando
+    modalContent.innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-success" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-3 text-muted">Cargando reservas...</p>
+        </div>
+    `;
+
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+
+    const url = `/reservas/api/ambiente/${ambiente_id}/dia/${anio}/${mes}/${dia}/`;
+
+    fetch(url)
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(txt => {
+                    console.error("Error del servidor:", txt);
+                    throw new Error("Error en la respuesta del servidor");
+                });
+            }
+            return response.json();
+        })
+
+            // Intentar convertir a JSON de forma segura
+            try {
+                return await response.json();
+            } catch (e) {
+                console.error("Error al parsear JSON:", e);
+                throw new Error("El servidor no devolvió JSON válido");
+            }
+        })
+        .then(data => {
+            let html = `
+                <div class="mb-3">
+                    <h6 class="text-success">
+                        <i class="fas fa-door-open me-2"></i>${ambienteNombre}
+                    </h6>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-calendar me-2"></i>${data.fecha}
+                    </p>
+                </div>
+            `;
+
+            // Si no hay reservas
+            if (!data.reservas || data.reservas.length === 0) {
+                html += `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No hay reservas para este día.
+                    </div>
+                `;
+                modalContent.innerHTML = html;
+                return;
+            }
+
+            // Si hay reservas → listarlas
+            html += '<div class="list-group">';
+
+            data.reservas.forEach(reserva => {
+                const estadoClass =
+                    reserva.estado === 'aprobada' ? 'success' :
+                    reserva.estado === 'pendiente' ? 'warning' :
+                    'secondary';
+
+                html += `
+                    <div class="list-group-item list-group-item-action reservation-card mb-2">
+                        <div class="d-flex w-100 justify-content-between align-items-start">
+
+                            <div class="flex-grow-1">
+                                <h6 class="mb-2">
+                                    <i class="fas fa-user me-2"></i>${reserva.usuario}
+                                </h6>
+
+                                <p class="mb-2 text-muted small">
+                                    <i class="fas fa-clock me-2"></i>
+                                    ${reserva.fecha_inicio} - ${reserva.fecha_fin}
+                                </p>
+
+                                <p class="mb-2 text-muted small">
+                                    <i class="fas fa-comment me-2"></i>
+                                    ${reserva.proposito ? reserva.proposito.substring(0,100) : ''}
+                                </p>
+                            </div>
+
+                            <div class="d-flex flex-column align-items-end gap-2">
+                                <span class="badge bg-${estadoClass}">
+                                    ${reserva.estado_display}
+                                </span>
+
+                                ${reserva.puede_editar ? `
+                                    <a href="/reservas/${reserva.id}/editar/"
+                                    class="btn btn-sm btn-outline-primary"
+                                    target="_blank">
+                                        <i class="fas fa-edit me-1"></i>Editar
+                                    </a>` : ''}
+                            </div>
+
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += "</div>";
+            modalContent.innerHTML = html;
+        })
+        .catch(error => {
+            console.error("ERROR:", error);
+
+            modalContent.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error al cargar las reservas. Por favor, intenta nuevamente.
+                </div>
+            `;
+        });
+    }
+</script>
+
+
+{% endblock %}

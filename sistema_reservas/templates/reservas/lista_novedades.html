@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); min-height: 100vh;">
+    <div class="px-4">
+        <!-- Header -->
+        <div class="page-header mb-4 animate__animated animate__fadeInDown">
+            <div class="d-flex justify-content-between aling-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="mb-2 text-white fw-bold">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Gestión de Novedades
+                    </h1>
+                    <p class="text-white-50 mb-0">Administra incidentes y reportes de los ambientes</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'reservas:calendario_reservas' %}" class="btn btn-ligth btn-lg shadow-lg">
+                        <i class="fas fa-calendar me-2"></i>Calendario
+                    </a>
+                    <a href="{% url 'reservas:crear_novedad' %}" class="btn btn-warning btn-lg shadow-lg">
+                        <i class="fas fa-plus-circle me-2"></i>Nueva Novedad
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card border-0 shadow-lg rounded-4 mb-4">
+            <div class="card-body p-4">
+                <h5 class="card-title mb-3">
+                    <i class="fas fa-filter me-2 text-danger"></i>Filtros
+                </h5>
+                <form method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Ambiente</label>
+                        <select name="ambiente" class="form-select">
+                            <option value="">Todos</option>
+                            {% for ambiente in ambientes %}
+                            <option value="{{ ambiente.id }}" {% if ambiente_filtro == ambeinte.id|stringformat:"s" %}selectedd{% endif %}>
+                                {{ ambiente.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Estado</label>
+                        <select name="estado" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="reportada" {% if estado_filtro == 'reportada' %}selected{% endif %}>Reportada</option>
+                            <option value="en_revision" {% if estado_filtro == 'en_revision' %}selected{% endif %}>En Revisión</option>
+                            <option value="en_proceso" {% if estado_filtro == 'en_proceso' %}selected{% endif %}>En Proceso</option>
+                            <option value="resuelta" {% if estado_filtro == 'resuelta' %}selected{% endif %}>Resuelta</option>
+                            <option value="cerrada" {% if estado_filtro == 'cerrada'%}selected{% endif %}>Cerrada</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Tipo</label>
+                        <select name="tipo" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="incidente" {% if tipo_filtro == 'incidente' %}selected{% endif %}>RIncidente</option>
+                            <option value="mantenimiento" {% if tipo_filtro == 'mantenimiento' %}selected{% endif %}>Mantenimiento</option>
+                            <option value="dano" {% if tipo_filtro == 'dano' %}selected{% endif %}>Daño</option>
+                            <option value="otro" {% if tipo_filtro == 'otro'%}selectes{% endif %}>Otro</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-danger me-2">
+                            <i class="fas fa-search me-1"></i>Buscar
+                        </button>
+                        <a href="{% url 'reservas:lista_novedades' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-redo me-1"></i>Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Lista de Novedades -->
+        <div class="row">
+            {% for novedad in novedades %}
+            <div class="col-md-6 mb-4">
+                <div class="card border-0 shadow-lg rounded-4 h-100 novedad-card">
+                    <div class="card-header bg-white border-0 rounded-top-4 p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="mb-2 fw-bold">{{ novedad.get_tipo_display }}</h5>
+                                <p class="text-muted mb-2">
+                                    <i class="fas fa-door-open me-2"></i>{{ novedad.ambiente.nombre }}
+                                </p>
+                                <small class="text-muted">
+                                    <i class="far fa-clock me-1"></i> {{ novedad.fecha_reporte|date:"d/m/Y H:i" }}
+                                </small>
+                            </div>
+
+                            <div class="text-end">
+                                {% if novedad.estado == 'reportada' %}
+                                <span class="badge bg-danger">Reportada</span>
+                                {% elif novedad.estado == 'en_revision' %}
+                                <span class="badge bg-warning text-dark">En Revisión</span>
+                                {% elif novedad.estado == 'en_proceso' %}
+                                <span class="badge bg-info">En Proceso</span>
+                                {% elif novedad.estado == 'resuelta' %}
+                                <span class="badge bg-success">Resuelta</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Cerrada</span>
+                                {% endif %}
+
+                                <br>
+
+                                {% if novedad.tipo == 'incidente' %}
+                                <span class="badge bg-danger mt-2">Incidente</span>
+                                {% elif novedad.tipo == 'mantenimiento' %}
+                                <span class="badge bg-primary mt-2">Mantenimiento</span>
+                                {% elif novedad.tipo == 'dano' %}
+                                <span class="badge bg-warning text-dark mt-2">Daño</span>
+                                {% else %}
+                                <span class="badge bg-secondary mt-2">Otro</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <p class="text-muted mb-3">{{ novedad.detalle|truncatewords:30 }}</p>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar-circle me-3">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Reportado por:</small>
+                                <strong>{{ novedad.reportado_por.get_full_name }}</strong>
+                            </div>
+                        </div>
+
+                        {% if novedad.resuelto_por %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar-circle bg-success me-3">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Resuelto por: </small>
+                                <strong>{{ novedad.resuelto_por.get_full_name }}</strong>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-footer bg-white border-0 rounded-bottom-4 p-4">
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'reservas:detalle_novedad' novedad.pk %}"
+                            class="btn btn-outline-danger btn-sm flex-grow-1">
+                                <i class="fas fa-eye me-1"></i>Ver Detalle
+                            </a>
+
+                            {% if user.is_staff and novedad.estado != 'cerrada' %}
+                            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-tardet="#actualizarModal{{ novedad.pk}}">
+                                <i class="fas fa-edit me-1"></i>Actualizar
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal para actualizar estado (solo staff)-->
+            {% if user.is_staff %}
+            <div class="modal fade" id="actualizarModal{{ novedad.pk }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title">Actualizar Estado de Novedad</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form method="post" action="{% url 'reservas:actualizar_estado_novedad' novedad.pk %}">
+                            {% csrf_token %}
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Nuevo Estado</label>
+                                    <select name="estado" class="form-select" required>
+                                        <option value="reportada" {% if novedad.estado == 'reportada' %}selected{% endif%}>Reportada</option>
+                                        <option value="en_revision" {% if novedad.estado == 'en_revision' %}selected{% endif %}>En Revisión</option>
+                                        <option value="en_proceso" {% if novedad.estado == 'en_proceso'%}selected{% endif %}>En proceso</option>
+                                        <option value="resuelta"{% if novedad.estado == 'resuelta' %}selected{% endif %}>Resuelta</option>
+                                        <option value="cerrada" {% if novedad.estado == 'cerrada' %}selected{% endif %}>Cerrada</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Notas de Resolución</label>
+                                    <textarea name="notas" class="form-control" rows="3" placeholder="Agregue notas sobre la resolución">{{ novedad.notas_resolucion }}</textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-danger">Actualizar Estado</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% empty %}
+            <div class="col-12">
+                <div class="card border-0 shadow-lg rounded-4">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-clipboard-check fa-5x text-muted mb-4"></i>
+                        <h4 class="text-muted fw-bold">No hay novedades registradas</h4>
+                        <p class="text-muted mb-4">No se encontraron novedades con los filtros seleccionados</p>
+                        <a href="{% url 'reservas:crear_novedad' %}" class="btn btn-danger btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i>Reportar Primera Novedad
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .novedad-card {
+        transition: all 0.3s ease;
+    }
+
+    .novedad-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,0.175) !important;
+    }
+
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+
+    .rounded-top-4 {
+        border-top-left-radius: 1rem !important;
+        border-top-right-radius: 1rem !important;
+    }
+
+    .rounded-bottom-4 {
+        border-bottom-left-radius: 1rem !important;
+        border-bottom-right-radius: 1rem !important;
+    }
+
+</style>
+
+{% endblock %}

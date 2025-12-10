@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UFT-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Nueva Novedad Reportada</title>
+    </head>
+
+    <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px;">
+
+        <!-- Tabla principal del contenido -->
+        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+                <td align="center">
+                    <table width="600" border="0" cellspacing="0" cellpadding="0"
+                        style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        
+                        <!-- Encabezado -->
+                        <tr>
+                            <td align="center" style="padding: 20px; background-color: #dc3545; color: #ffffff;">
+                                <h1 style="margin: 0; font-size: 24px">⚠️ Nueva Novedad Reportada</h1>
+                            </td>
+                        </tr>
+
+                        <!-- Cuerpo del mensaje -->
+                        <tr>
+                            <td style="color: #555555; line-height: 1.6; margin: 00 15px 0;">
+                                <!-- Saludo -->
+                                <p style="color: #555555; line-height: 1.6; margin: 0 0 15px 0;">
+                                    Hola <strong>{{ usuario.get_full_name }}</strong>,
+                                </p>
+
+                                <!-- Introducción -->
+                                <p style="color: #555555; line-height: 1.6; margin: 0 0 20px 0;">
+                                    Se ha reportado una nueva novedad en el sistema de reservas:
+                                </p>
+
+                                <!-- Caja de información -->
+                                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin:20px 0;">
+                                    <p style="margin: 10px 0; color: #333;">
+                                        <strong>Usuario que reporta:</strong> {{ novedad.usuario_reporta }}
+                                    </p>
+
+                                    <p style="margin: 10px 0; color: #333;">
+                                        <strong>Ambiente:</strong> {{ novedad.ambiente.nombre }}
+                                    </p>
+
+                                    <p style="margin: 10px 0; color: #333;">
+                                        <strong>Instructor encargado:</strong> {{ novedad.instructor_encargado }}
+                                    </p>
+
+                                    <p style="margin: 10px 0; color: #333;">
+                                        <strong>Tipo:</strong> {{ novedad.get_tipo_display }}
+                                    </p>
+
+                                    <p style="margin: 10px 0; color: #333;">
+                                        <strong>Fecha y *Hora:</strong> {{ novedad.fecha_novedad|date:"d/m/Y H:i" }}
+                                    </p>
+
+                                    <p style="margin: 10px 0; color: #333;">
+                                        <strong>Detalle:</strong> 
+                                    </p>
+
+                                    <p style="margin: 10px 0; padding-left: 20px; border-left: 3px solid #dc3545; color: #555;">
+                                        {{ novedad.detalle }}
+                                    </p>
+
+                                    <p style="margin: 10px 0; color: #333;">
+                                        <strong>Creado en el sistema por:</strong> {{ novedad.creado_por.get_full_name }}
+                                    </p>
+
+                                    <p style="margin: 10px 0; color: #333;">
+                                        <strong>Fecha de registro:</strong> {{ novedad.fecha_creacion|date:"d/m/Y H:i" }}
+                                    </p>
+
+                                    {% if total_evidencias > 0 %}
+                                    <p style="margin 10px; 0; color: #333;">
+                                        <strong>Evidencias adjuntas:</strong> {{ total_evidencias}} imagen(es)
+                                    </p>
+                                    {% endif %}
+                                </div>
+
+                                <!-- mensaje de cierre -->
+                                <p style=="color: #555555; line-height: 1.6; margin: 20px 0 0 0;">
+                                    Por favor, revisa esta novedad en el sistema lo antes posible.
+                                </p>
+                            </td>
+                        </tr>
+
+                        <!-- Pie de página -->
+                        <tr>
+                            <td align="center" style="padding: 20px; background-color: #f4f4f4; color: #888888; font-size: 12px;">
+                                <p style="margin: 0 0 5px 0;">
+                                    Este es un correo electrónico generado automáticamente. Por favor no responder a este mensaje.
+                                </p>
+                                <p style="margin: 5px 0 0 0; font-weight: bold;">
+                                    Sistema de Reserva y Gestión de Ambientes Formativos - SENA
+                                </p>
+                            </td>
+                        </tr>
+                    
+                    </table>
+                    <!-- Fin del contenido -->
+                </td>
+            </tr>
+        </table>
+        <!-- Fin de la tabla principal -->
+    </body>
+</html>

@@ -161,6 +161,14 @@ MYSQL_PATH = r'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
 import os
 from pathlib import Path
 
+#Configuracion de archivos media (imagenes)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+#Tamaño maximo de archivos (5MB)
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880 # 5MB en bytes
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880 # 5MB en bytes
+
 # Directorio donde se guardarán los backups
 BACKUP_DIR = os.path.join(BASE_DIR, 'backups/backups_created')
 
